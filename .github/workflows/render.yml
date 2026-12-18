@@ -1,1 +1,33 @@
+name: Render Faberlic Vertical Video
 
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "Video prompt"
+        required: true
+        default: "Cinematic realistic vertical video, a young woman exits a Faberlic cosmetics store holding a pink Faberlic shopping bag filled with makeup products. She walks along a sunny city sidewalk. Passing a street trash can, she glances at it, then looks down at her bag, smiles warmly, and continues walking. Natural lighting, shallow depth of field, realistic human motion, 4K"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg curl jq
+
+      - name: Build video
+        env:
+          VIDEO_PROMPT: ${{ inputs.prompt }}
+          FAL_KEY: ${{ secrets.FAL_KEY }}
+        run: chmod +x ./scripts/build_video.sh && ./scripts/build_video.sh
+
+      - name: Upload MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: faberlic-video
+          path: output/faberlic_9x16.mp4
